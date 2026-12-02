@@ -25,7 +25,12 @@ def main():
     ap.add_argument('--our-repo', default=OUR_REPO)
     args = ap.parse_args()
 
-    for name in (list(LENSES) if args.lens == ['all'] else args.lens):
+    names = list(LENSES) if args.lens == ['all'] else args.lens
+    if any(LENSES[n][2] != 'madrylab' for n in names):
+        # The Hub only counts downloads via the repo's root config.json.
+        hf_hub_download(repo_id=args.our_repo, filename='config.json')
+
+    for name in names:
         _, fname, source = LENSES[name]
         repo = MADRYLAB_REPO if source == 'madrylab' else args.our_repo
         path = hf_hub_download(repo_id=repo, filename=fname, local_dir=args.weights_dir)
